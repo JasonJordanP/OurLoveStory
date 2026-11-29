@@ -1247,8 +1247,21 @@
     justify-content: center;
   }
   .photo-nav-btn:hover { filter: brightness(0.96); }
-  .photo-nav-btn.prev { left: -8px; }
-  .photo-nav-btn.next { right: -8px; }
+  /* Las flechas quedan a una distancia fija del centro de la pantalla,
+     sin importar el ancho de cada foto. */
+  .photo-popup {
+    --photo-nav-offset: min(calc(min(640px, 92vw) / 2 + 14px), calc(50vw - 52px));
+  }
+  .photo-nav-btn.prev {
+    left: 50%;
+    right: auto;
+    margin-left: calc(-1 * var(--photo-nav-offset) - 44px);
+  }
+  .photo-nav-btn.next {
+    left: 50%;
+    right: auto;
+    margin-left: var(--photo-nav-offset);
+  }
 
   .confirm-popup {
     position: fixed;
