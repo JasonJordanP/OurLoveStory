@@ -6,7 +6,7 @@
 <title>Agenda Visual</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23C85379' d='M16 28.5S3 20.8 3 12.4C3 7.8 6.6 4.5 10.7 4.5c2.5 0 4.7 1.3 5.3 3.3.6-2 2.8-3.3 5.3-3.3C25.4 4.5 29 7.8 29 12.4 29 20.8 16 28.5 16 28.5z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg: #FBF0EE;
@@ -181,7 +181,7 @@
     top: 46px;
     right: 10px;
     width: 224px;
-    max-height: 180px;
+    max-height: 230px;
     overflow-y: auto;
     background: var(--surface);
     border: 1px solid var(--line);
@@ -339,6 +339,26 @@
     box-sizing: border-box;
   }
 
+  .random-wrap { display: flex; justify-content: center; margin: 0 auto 20px; }
+  .random-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(160deg, var(--gold), var(--paper));
+    color: #FFFFFF;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    box-shadow: 0 10px 22px -10px var(--shadow);
+    transition: transform .2s ease, filter .15s ease;
+  }
+  .random-btn:hover { transform: translateY(-3px) rotate(8deg); filter: brightness(1.08); }
+  .random-btn:disabled { opacity: .6; cursor: default; }
+  .random-btn.spinning svg { animation: spin .6s linear infinite; }
+
   .year-ago-banner {
     display: none;
     align-items: center;
@@ -466,8 +486,11 @@
   .weekdays {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
+    column-gap: 8px;
     margin-bottom: 8px;
   }
+  .weekdays div:nth-child(6),
+  .weekdays div:nth-child(7) { color: var(--gold); font-weight: 600; }
   .weekdays div {
     font-family: var(--font-mono);
     font-size: 11px;
@@ -482,27 +505,42 @@
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     grid-auto-rows: 96px;
-    gap: 6px;
+    gap: 8px;
+    --cell-shadow: 0 4px 10px -5px var(--shadow);
+    --cell-shadow-hover: 0 12px 20px -10px var(--shadow);
   }
 
   .cell {
     position: relative;
-    border-radius: 10px;
+    border-radius: 14px;
     border: 1px solid transparent;
     background: var(--surface-2);
+    box-shadow: var(--cell-shadow);
     cursor: pointer;
     padding: 8px;
     overflow: visible;
-    transition: border-color .15s, background .15s;
+    transition: border-color .15s, background .15s, transform .18s ease, box-shadow .18s ease;
   }
-  .cell.empty { background: transparent; cursor: default; }
+  .cell.empty { background: transparent; cursor: default; box-shadow: none; }
   .cell:not(.empty):hover { border-color: var(--gold); }
   .cell:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 
-  .cell.today { border-color: var(--sage); }
+  .cell.today { border-color: var(--sage); box-shadow: 0 0 0 3px rgba(200,83,121,0.25), var(--cell-shadow); }
   .cell.today .daynum { color: var(--sage); }
 
-  .cell.visited { box-shadow: inset 0 0 0 2px var(--gold); }
+  .cell.visited { box-shadow: inset 0 0 0 2px var(--gold), var(--cell-shadow); }
+  .cell.visited.today { box-shadow: inset 0 0 0 2px var(--gold), 0 0 0 3px rgba(200,83,121,0.25), var(--cell-shadow); }
+
+  .cell.clickable:hover { transform: translateY(-2px); box-shadow: var(--cell-shadow-hover); }
+  .cell.today.clickable:hover { box-shadow: 0 0 0 3px rgba(200,83,121,0.25), var(--cell-shadow-hover); }
+  .cell.visited.clickable:hover { box-shadow: inset 0 0 0 2px var(--gold), var(--cell-shadow-hover); }
+  .cell.visited.today.clickable:hover { box-shadow: inset 0 0 0 2px var(--gold), 0 0 0 3px rgba(200,83,121,0.25), var(--cell-shadow-hover); }
+
+  /* Fines de semana */
+  .cell.weekend {
+    background: rgba(223,160,176,0.28);
+    background: color-mix(in srgb, var(--sage) 26%, var(--surface-2));
+  }
 
   .daynum {
     font-family: var(--font-mono);
@@ -690,7 +728,7 @@
     display: grid;
     grid-template-columns: repeat(10, 1fr);
     gap: 4px;
-    max-height: 190px;
+    max-height: 250px;
     overflow-y: auto;
   }
   .emoji-item {
@@ -1491,7 +1529,277 @@
     background: var(--gold);
     border-color: var(--gold);
     color: #FFFFFF;
-  }  #printArea { display: none; }
+  }  /* Barras de desplazamiento de los pop-ups: ciruela oscuro sobre un riel claro,
+     para que contrasten con el fondo rosa. */
+  .panel, .heart-content, .emoji-grid {
+    scrollbar-width: thin;
+    scrollbar-color: #6B2942 rgba(255,255,255,0.4);
+  }
+  .panel::-webkit-scrollbar,
+  .heart-content::-webkit-scrollbar,
+  .emoji-grid::-webkit-scrollbar { width: 10px; }
+  .panel::-webkit-scrollbar-track,
+  .heart-content::-webkit-scrollbar-track,
+  .emoji-grid::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.4);
+    border-radius: 10px;
+  }
+  .panel::-webkit-scrollbar-thumb,
+  .heart-content::-webkit-scrollbar-thumb,
+  .emoji-grid::-webkit-scrollbar-thumb {
+    background: #6B2942;
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  .panel::-webkit-scrollbar-thumb:hover,
+  .heart-content::-webkit-scrollbar-thumb:hover,
+  .emoji-grid::-webkit-scrollbar-thumb:hover {
+    background: #4A1030;
+    background-clip: padding-box;
+  }
+
+
+  /* ---------- Transición de mes: como pasar una página ---------- */
+  .page-leave-next { animation: page-leave-next .17s cubic-bezier(.4, 0, 1, 1) forwards; }
+  .page-leave-prev { animation: page-leave-prev .17s cubic-bezier(.4, 0, 1, 1) forwards; }
+  .page-enter-next { animation: page-enter-next .42s cubic-bezier(.22, .8, .3, 1) both; }
+  .page-enter-prev { animation: page-enter-prev .42s cubic-bezier(.22, .8, .3, 1) both; }
+  @keyframes page-leave-next { to { opacity: 0; transform: translateX(-18px); } }
+  @keyframes page-leave-prev { to { opacity: 0; transform: translateX(18px); } }
+  @keyframes page-enter-next { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+  @keyframes page-enter-prev { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+  @keyframes page-fade-out { to { opacity: 0; } }
+  @keyframes page-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  /* Si el sistema pide menos animaciones: sin desplazamiento, solo un fundido breve */
+  @media (prefers-reduced-motion: reduce) {
+    .page-leave-next, .page-leave-prev { animation: page-fade-out .12s linear forwards; }
+    .page-enter-next, .page-enter-prev { animation: page-fade-in .2s linear both; }
+  }
+
+  /* ---------- Corazones flotando de fondo ---------- */
+  .intro-page, .wrap { position: relative; z-index: 1; }
+  /* en la pantalla inicial el papiro queda por encima de los corazones */
+  .intro-page { z-index: 3; }
+  .fh-layer {
+    --fh-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 28.5S3 20.8 3 12.4C3 7.8 6.6 4.5 10.7 4.5c2.5 0 4.7 1.3 5.3 3.3.6-2 2.8-3.3 5.3-3.3C25.4 4.5 29 7.8 29 12.4 29 20.8 16 28.5 16 28.5z'/%3E%3C/svg%3E");
+    position: fixed;
+    inset: 0;
+    z-index: 2; /* por encima del calendario (y debajo de ventanas y botones flotantes) */
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+  }
+  .fh {
+    position: absolute;
+    left: var(--fh-left);
+    bottom: calc(var(--fh-size) * -1.5);
+    width: var(--fh-size);
+    height: var(--fh-size);
+    opacity: 0;
+    will-change: transform, opacity;
+    animation: fh-rise var(--fh-dur) linear var(--fh-delay) infinite;
+  }
+  .fh-heart {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--gold);
+    -webkit-mask: var(--fh-mask) center / contain no-repeat;
+    mask: var(--fh-mask) center / contain no-repeat;
+    animation: fh-sway var(--fh-sway-dur) ease-in-out var(--fh-sway-delay) infinite alternate;
+  }
+  @keyframes fh-rise {
+    0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+    12%  { opacity: var(--fh-o); }
+    88%  { opacity: var(--fh-o); }
+    100% { transform: translate3d(0, -115vh, 0); opacity: 0; }
+  }
+  @keyframes fh-sway {
+    from { transform: translateX(calc(var(--fh-sway) * -1)) rotate(-9deg); }
+    to   { transform: translateX(var(--fh-sway)) rotate(9deg); }
+  }
+  /* Si el sistema pide menos animaciones: los corazones quedan quietos */
+  @media (prefers-reduced-motion: reduce) {
+    .fh, .fh-heart { animation-play-state: paused; }
+  }
+  @media print {
+    .fh-layer { display: none !important; }
+  }
+
+
+  /* ---------- Estilo agenda de papel ---------- */
+  :root {
+    --paper-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .32 0 0 0 0 .36 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --ring-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 34'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23FBE6DA'/%3E%3Cstop offset='.45' stop-color='%23D39A86'/%3E%3Cstop offset='.7' stop-color='%23F6D9CB'/%3E%3Cstop offset='1' stop-color='%23B27161'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse cx='14' cy='23' rx='5.2' ry='4.4' fill='%23000' fill-opacity='.3'/%3E%3Cellipse cx='14' cy='24.1' rx='5.2' ry='4.4' fill='none' stroke='%23fff' stroke-opacity='.4' stroke-width='.8'/%3E%3Crect x='11.6' y='4.2' width='8' height='26' rx='4' fill='none' stroke='%23000' stroke-opacity='.18' stroke-width='2.6'/%3E%3Crect x='10' y='2.5' width='8' height='26' rx='4' fill='none' stroke='url(%23g)' stroke-width='2.6'/%3E%3C/svg%3E");
+  }
+  [data-theme="dark"] {
+    --paper-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .85 0 0 0 0 .9 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .board {
+    isolation: isolate;
+    margin-top: 30px;
+    background-color: var(--surface);
+    background-image: var(--paper-noise);
+    /* hojas apiladas debajo de la página */
+    box-shadow:
+      0 7px 0 -3px var(--surface), 0 8px 0 -3px var(--line),
+      0 14px 0 -6px var(--surface), 0 15px 0 -6px var(--line),
+      0 30px 60px -20px var(--shadow);
+  }
+  /* anillos de encuadernación */
+  .board::before {
+    content: '';
+    position: absolute;
+    top: -14px;
+    left: 34px;
+    right: 34px;
+    height: 34px;
+    background-image: var(--ring-img);
+    background-position: 0 0;
+    background-size: auto 34px;
+    background-repeat: space no-repeat;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+
+  /* ---------- Pantalla inicial: hoja de papiro ---------- */
+  .papyrus {
+    --heart-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 28.5S3 20.8 3 12.4C3 7.8 6.6 4.5 10.7 4.5c2.5 0 4.7 1.3 5.3 3.3.6-2 2.8-3.3 5.3-3.3C25.4 4.5 29 7.8 29 12.4 29 20.8 16 28.5 16 28.5z'/%3E%3C/svg%3E");
+    position: relative;
+    width: min(560px, 100%);
+    margin: 30px 0;
+    filter: drop-shadow(0 18px 22px rgba(60,35,10,.28));
+  }
+  /* rollos superior e inferior */
+  .papyrus::before, .papyrus::after {
+    content: '';
+    position: absolute;
+    left: -14px;
+    right: -14px;
+    height: 34px;
+    box-sizing: border-box;
+    border: 1.5px solid #8A6430;
+    border-radius: 17px;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 5px 10px at 17px 50%, transparent 55%, rgba(110,72,28,.65) 60% 85%, transparent 90%),
+      radial-gradient(ellipse 5px 10px at calc(100% - 17px) 50%, transparent 55%, rgba(110,72,28,.65) 60% 85%, transparent 90%),
+      linear-gradient(to bottom, rgba(255,240,205,.55) 0 12%, transparent 24%),
+      linear-gradient(to bottom, #DDBB7A, #C9A15B 45%, #A67C3D);
+  }
+  .papyrus::before { top: -17px; }
+  .papyrus::after { bottom: -17px; }
+
+  .papyrus-sheet {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    min-height: 540px;
+    padding: 64px clamp(24px, 8vw, 64px) 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #EAD7A8;
+    background-image:
+      radial-gradient(ellipse 110px 46px at 16% 84%, rgba(190,150,80,.28), transparent 70%),
+      radial-gradient(ellipse 100px 42px at 84% 16%, rgba(190,150,80,.26), transparent 70%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.01 .45' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .1 0 0 0 .55 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.45 .012' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .1 0 0 0 .45 -.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+    box-shadow: inset 0 0 46px rgba(150,105,45,.38), inset 0 0 6px rgba(120,80,30,.45);
+    clip-path: polygon(0 0, 100% 0, 99.2% 14%, 100% 28%, 99.3% 42%, 100% 57%, 99.2% 71%, 100% 86%, 99.4% 100%, 0 100%, 0.8% 86%, 0 71%, 0.7% 57%, 0 42%, 0.9% 28%, 0 14%);
+  }
+  .papyrus-ornament {
+    position: relative;
+    width: 170px;
+    height: 11px;
+    margin: 0 auto 20px;
+    background:
+      linear-gradient(#9C7A3E, #9C7A3E) left center / 66px 1px no-repeat,
+      linear-gradient(#9C7A3E, #9C7A3E) right center / 66px 1px no-repeat;
+  }
+  .papyrus-ornament::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    background: #9C7A3E;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  .papyrus .page-title {
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+  .papyrus .page-title-text,
+  [data-theme="dark"] .papyrus .page-title-text {
+    font-size: clamp(24px, 6.4vw, 34px);
+    font-weight: 600;
+    white-space: normal;
+    text-wrap: balance;
+    color: #5A3A1A;
+  }
+  .papyrus-heart {
+    width: 24px;
+    height: 24px;
+    margin: 14px auto 22px;
+    background: #A63D4F;
+    -webkit-mask: var(--heart-mask) center / contain no-repeat;
+    mask: var(--heart-mask) center / contain no-repeat;
+  }
+  .papyrus .intro-message-display {
+    font-family: 'Dancing Script', cursive;
+    font-weight: 500;
+    font-size: clamp(21px, 5vw, 26px);
+    line-height: 1.5;
+    color: #4A2F14;
+    max-width: 100%;
+    margin-bottom: 30px;
+  }
+  .papyrus .intro-message-display.placeholder { color: #8A6A3A; font-style: normal; }
+  .papyrus .intro-textarea-wrap { width: 100%; }
+  .papyrus .intro-textarea {
+    font-family: 'Dancing Script', cursive;
+    font-weight: 500;
+    font-size: 22px;
+    line-height: 1.45;
+    background: rgba(255,248,225,.45);
+    border: 1px dashed #8A6430;
+    color: #4A2F14;
+    border-radius: 6px;
+  }
+  .papyrus .intro-textarea:focus { border-color: #9E2F3C; }
+  .papyrus .intro-btn:not(.primary) {
+    background: transparent;
+    border: 1px solid #8A6430;
+    color: #5A3A1A;
+  }
+  /* "Entrar" como sello de lacre */
+  .papyrus .intro-btn.primary {
+    width: 84px;
+    height: 84px;
+    padding: 0;
+    border: none;
+    border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%;
+    background: #9E2F3C;
+    color: #F6E6C8;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .01em;
+    text-transform: none;
+    box-shadow: inset 0 0 0 6px #9E2F3C, inset 0 0 0 8px #7D1F2B, 0 4px 8px -2px rgba(70,20,20,.45);
+    transition: transform .15s ease;
+  }
+  .papyrus .intro-btn.primary:hover { filter: none; transform: scale(1.06) rotate(-3deg); }
+
+  #printArea { display: none; }
 
   @media print {
     body * { visibility: hidden; }
@@ -1565,10 +1873,16 @@
 </head>
 <body>
 
+<div class="fh-layer" id="floatingHearts" aria-hidden="true"></div>
+
 <div class="intro-page" id="introPage">
+ <div class="papyrus">
+  <div class="papyrus-sheet">
+  <div class="papyrus-ornament" aria-hidden="true"></div>
   <div class="page-title">
     <h1 class="page-title-text">Nuestra increíble historia de amor</h1>
   </div>
+  <div class="papyrus-heart" aria-hidden="true"></div>
   <div class="intro-message-display" id="introMessageDisplay"></div>
   <div class="intro-textarea-wrap" id="introTextareaWrap" style="display:none">
     <textarea class="intro-textarea" id="introTextarea" placeholder="Escribí acá tu mensaje introductorio..."></textarea>
@@ -1579,6 +1893,8 @@
     <button type="button" class="intro-btn" id="introSaveBtn" style="display:none">Guardar</button>
     <button type="button" class="intro-btn primary" id="introContinueBtn">Entrar</button>
   </div>
+  </div>
+ </div>
 </div>
 
 <div class="toast-container" id="toastContainer"></div>
@@ -1612,6 +1928,16 @@
   <div class="year-ago-banner" id="yearAgoBanner">
     <span class="yab-icon">💌</span>
     <span id="yearAgoText"></span>
+  </div>
+
+  <div class="random-wrap">
+    <button type="button" class="random-btn" id="randomEntryBtn" aria-label="Abrir una fecha al azar" title="Abrir una fecha al azar">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M3 7h3.2c1.6 0 3 .8 3.9 2.1l3.8 5.8c.9 1.3 2.3 2.1 3.9 2.1H21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M3 17h3.2c1.6 0 3-.8 3.9-2.1M13.9 9.1c.9-1.3 2.3-2.1 3.9-2.1H21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M18.5 4.5L21 7l-2.5 2.5M18.5 14.5L21 17l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
   </div>
 
   <div class="board" id="board">
@@ -1958,15 +2284,69 @@
     } catch (e) { /* ignorar */ }
   }
 
-  async function loadMonth(){
+  // ---------- Transición de mes (como pasar una página) ----------
+  const reduceMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  let renderedMonthIdx = null; // mes que se está mostrando (año*12 + mes)
+  let loadToken = 0;
+  let latestLoad = Promise.resolve();
+
+  function clearPageClasses(){
+    [grid].forEach(el => el.classList.remove('page-leave-next', 'page-leave-prev', 'page-enter-next', 'page-enter-prev'));
+  }
+
+  function gridIsVisible(){
+    return grid.getClientRects().length > 0;
+  }
+
+  function playPageLeave(dir){
+    clearPageClasses();
+    [grid].forEach(el => el.classList.add(dir > 0 ? 'page-leave-next' : 'page-leave-prev'));
+    const wait = (reduceMotionQuery && reduceMotionQuery.matches) ? 120 : 170;
+    return new Promise(resolve => setTimeout(resolve, wait));
+  }
+
+  function playPageEnter(dir){
+    clearPageClasses();
+    const cls = dir > 0 ? 'page-enter-next' : 'page-enter-prev';
+    [grid].forEach(el => el.classList.add(cls));
+    let fallback = null;
+    const finish = () => {
+      clearTimeout(fallback);
+      grid.removeEventListener('animationend', onEnd);
+      [grid].forEach(el => el.classList.remove(cls));
+    };
+    const onEnd = (e) => { if (e.target === grid) finish(); };
+    grid.addEventListener('animationend', onEnd);
+    fallback = setTimeout(finish, 700);
+  }
+
+  function loadMonth(){
+    const p = loadMonthInner();
+    latestLoad = p;
+    return p;
+  }
+
+  async function loadMonthInner(){
     const boardEl = document.getElementById('board');
-    boardEl.classList.add('loading');
-    try {
-      const data = await idbGet(monthKey(viewYear, viewMonth));
-      monthData = data || {};
-    } catch (e) {
-      monthData = {};
+    const token = ++loadToken;
+    const targetYear = viewYear;
+    const targetMonth = viewMonth;
+    const targetIdx = targetYear * 12 + targetMonth;
+    const dir = renderedMonthIdx === null ? 0 : Math.sign(targetIdx - renderedMonthIdx);
+    const animate = dir !== 0 && gridIsVisible();
+
+    // La lectura de datos arranca ya, en paralelo con la salida del mes anterior
+    const dataPromise = idbGet(monthKey(targetYear, targetMonth)).catch(() => null);
+
+    if (animate){
+      await playPageLeave(dir);
+      if (token !== loadToken) return latestLoad; // llegó una navegación más nueva
     }
+
+    boardEl.classList.add('loading');
+    const data = await dataPromise;
+    if (token !== loadToken) return latestLoad;
+    monthData = data || {};
     Object.keys(monthData).forEach(k => {
       const e = monthData[k];
       if (!e) return;
@@ -1984,6 +2364,8 @@
     });
     boardEl.classList.remove('loading');
     render();
+    renderedMonthIdx = targetIdx;
+    if (animate) playPageEnter(dir); else clearPageClasses();
     checkAnniversaryFromLastYear();
   }
 
@@ -2023,6 +2405,8 @@
       const isToday = viewYear === today.getFullYear() && viewMonth === today.getMonth() && day === today.getDate();
       if (isToday) cell.classList.add('today');
       if (hasEntry && isDayVisited(viewYear, viewMonth, day)) cell.classList.add('visited');
+      const weekday = new Date(viewYear, viewMonth, day).getDay();
+      if (weekday === 0 || weekday === 6) cell.classList.add('weekend');
 
       const num = document.createElement('div');
       num.className = 'daynum';
@@ -2301,10 +2685,34 @@
     '👍','👎','🙏','👏','🙌','💪','🤝','✌️','🤞','👋',
     '❤️','🧡','💛','💚','💙','💜','🖤','🤍','💕','💖',
     '💗','💘','💝','💔','⭐','✨','🔥','🎉','🎊','🎁',
-    '☀️','🌙','⭐','🌈','☁️','⚡','❄️','🌸','🌺','🌻',
-    '🍀','🌿','🐶','🐱','🦋','🐝','🍕','🍔','🍰','☕',
-    '🍷','🎂','📸','🎵','🎬','📅','✈️','🚗','🏠','💼',
-    '📚','✅','⏰','💡','🎯','🏆','💯','🔔'
+    '☀️','🌙','🌈','☁️','⚡','❄️','🌸','🌺','🌻','🍀',
+    '🌿','🐶','🐱','🦋','🐝','🍕','🍔','🍰','☕','🍷',
+    '🎂','📸','🎵','🎬','📅','✈️','🚗','🏠','💼','📚',
+    '✅','⏰','💡','🎯','🏆','💯','🔔','💞','💓','💟',
+    '❣️','💌','💋','💍','💐','🌹','🥀','🌷','💑','🤎',
+    '🧸','🍫','🍬','🍭','🥂','🍾','🕯️','🎈','🎀','😻',
+    '😋','😛','😝','🤪','😆','😄','😃','😺','🥲',
+    '😳','😱','😤','😮','😪','🤤','😷','🤒','🤯','🤠',
+    '🥱','😈','🥴','😶','😐','😒','🤟','👌','🙈','🙉',
+    '🙊','💃','🕺','👀','🤲','🖐️','☝️','👆','👇','👈',
+    '👉','✍️','💅','🤙','👊','✊','🤛','🤜','🌞',
+    '🌝','🌛','🌟','💫','🌠','🌤️','⛅','🌧️','⛈️','🌪️',
+    '🌊','🌴','🌵','🌼','🍁','🍂','🍃','🌲','🌳','🏔️',
+    '🏖️','🏝️','🌅','🌄','🌆','🌃','🎆','🎇','🐻','🐼',
+    '🐨','🐰','🦊','🐸','🐵','🦁','🐯','🐮','🐷','🐔',
+    '🐧','🦄','🐢','🐬','🐳','🦉','🦢','🐾','🐕','🐈',
+    '🐥','🦜','🐙','🍓','🍒','🍑','🍎','🍉','🍇','🍌',
+    '🍍','🥑','🍅','🥐','🥞','🍩','🍪','🍦','🍨','🍿',
+    '🥗','🍝','🍣','🌮','🍻','🍺','🍹','🍸','🥤','🧁',
+    '🍯','🧉','🥩','🍟','🌭','⚽','🏀','🎾','🏐','🏊',
+    '🚴','🏃','🧘','🎮','🎲','🎤','🎧','🎸','🎹','🎨',
+    '🎭','🎡','🎢','🎪','🎟️','🎓','📖','✏️','📝','🚆',
+    '🚌','🚲','🛵','⛵','🚀','🌍','🗺️','🧳','⛺','🏕️',
+    '🏡','🏰','⛪','🗼','🗽','🛫','🚕','📱','💻','📷',
+    '🎞️','📞','✉️','📦','🔑','🔒','💰','💳','🛍️','👗',
+    '👠','👑','💎','🕰️','⌛','🔮','🕊️','🧿','🎙️','📻',
+    '📺','✔️','❌','❗','❓','💤','💭','💬','🔝','♾️',
+    '🆕','🎶','🔜','🆗','💢','💥','💦','☘️'
   ];
 
   function renderEmojiGrid(){
@@ -3577,6 +3985,78 @@
     }
     openViewPopup(yearAgoTarget.day);
   });
+
+  // ---------- Fecha al azar ----------
+  const randomEntryBtn = document.getElementById('randomEntryBtn');
+  let lastRandomKey = null;
+
+  randomEntryBtn.addEventListener('click', async () => {
+    randomEntryBtn.disabled = true;
+    randomEntryBtn.classList.add('spinning');
+    try {
+      const all = await idbGetAllEntries();
+      let candidates = [];
+      Object.keys(all).forEach(mk => {
+        const m = mk.match(/calendar-month:(\d+)-(\d+)/);
+        if (!m) return;
+        const y = parseInt(m[1], 10), mo = parseInt(m[2], 10) - 1;
+        const monthObj = all[mk] || {};
+        Object.keys(monthObj).forEach(dk => {
+          if (entryHasContent(monthObj[dk])) candidates.push({ year: y, month: mo, day: parseInt(dk, 10) });
+        });
+      });
+      if (candidates.length === 0){
+        showToast('Todavía no hay fechas con entradas', true);
+        return;
+      }
+      if (candidates.length > 1 && lastRandomKey){
+        candidates = candidates.filter(cd => visitedKeyFor(cd.year, cd.month, cd.day) !== lastRandomKey);
+      }
+      const pick = candidates[Math.floor(Math.random() * candidates.length)];
+      lastRandomKey = visitedKeyFor(pick.year, pick.month, pick.day);
+      if (pick.year !== viewYear || pick.month !== viewMonth){
+        viewYear = pick.year;
+        viewMonth = pick.month;
+        await loadMonth();
+      }
+      openViewPopup(pick.day);
+    } catch (e) {
+      showToast('No se pudo elegir una fecha al azar', true);
+    } finally {
+      randomEntryBtn.disabled = false;
+      randomEntryBtn.classList.remove('spinning');
+    }
+  });
+
+  // ---------- Corazones flotando de fondo ----------
+  (function initFloatingHearts(){
+    const layer = document.getElementById('floatingHearts');
+    if (!layer) return;
+    const COUNT = 32;
+    for (let i = 0; i < COUNT; i++){
+      const size = 14 + ((i * 7) % 5) * 5;                 // 14–34 px
+      const dur = 40 + ((i * 11) % 9) * 4;                 // 40–72 s por subida: muy lento
+      const swayDur = 8 + ((i * 3) % 5) * 1.5;             // 8–14 s de vaivén
+      const phase = (i * 0.41421356) % 1;                    // reparte los corazones a lo largo del recorrido
+      const swayPhase = (i * 0.381966) % 1;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'fh';
+      wrap.style.setProperty('--fh-left', ((((i * 0.618034) % 1) * 94) + 3).toFixed(1) + '%'); // reparto parejo a lo ancho
+      wrap.style.setProperty('--fh-size', size + 'px');
+      wrap.style.setProperty('--fh-dur', dur + 's');
+      wrap.style.setProperty('--fh-delay', (-dur * phase).toFixed(1) + 's');
+      wrap.style.setProperty('--fh-o', (0.08 + ((i * 3) % 4) * 0.025).toFixed(3)); // 0.08–0.155: apenas se nota
+      wrap.style.setProperty('--fh-sway', (12 + ((i * 5) % 4) * 8) + 'px');
+      wrap.style.setProperty('--fh-sway-dur', swayDur + 's');
+      wrap.style.setProperty('--fh-sway-delay', (-swayDur * swayPhase).toFixed(1) + 's');
+
+      const heart = document.createElement('span');
+      heart.className = 'fh-heart';
+      wrap.appendChild(heart);
+      layer.appendChild(wrap);
+    }
+  })();
 
   // ---------- Atajos de teclado ----------
   document.addEventListener('keydown', (e) => {
